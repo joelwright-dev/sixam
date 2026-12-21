@@ -1,4 +1,4 @@
-# Content engine
+# Sixam
 
 A private panel that takes a faceless channel from topic to profit, one workspace per niche.
 

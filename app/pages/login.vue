@@ -17,7 +17,7 @@ async function go() {
 
 <template>
   <form class="login stack" @submit.prevent="go">
-    <h1>Content engine</h1>
+    <h1>Sixam</h1>
     <label class="field">Password <input v-model="password" type="password" autocomplete="current-password" required autofocus></label>
     <p v-if="error" class="bad" role="alert">{{ error }}</p>
     <button class="main" :disabled="busy">Sign in</button>

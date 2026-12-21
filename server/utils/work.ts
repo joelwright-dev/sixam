@@ -22,7 +22,7 @@ export async function addTopics(db: Db, nicheId: number, items: Found[]): Promis
 }
 
 async function readFeed(url: string): Promise<Found[]> {
-  const response = await fetch(url, { signal: AbortSignal.timeout(15_000), headers: { 'User-Agent': 'content-engine feed reader' } })
+  const response = await fetch(url, { signal: AbortSignal.timeout(15_000), headers: { 'User-Agent': 'sixam feed reader' } })
   if (!response.ok) throw new Error(`Feed answered ${response.status}`)
   const feed = await new Parser().parseString(await response.text())
   const cutoff = Date.now() - 14 * 86_400_000

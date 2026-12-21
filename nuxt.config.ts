@@ -4,7 +4,7 @@ export default defineNuxtConfig({
   ssr: false,
   css: ['~/assets/main.css'],
   devtools: { enabled: false },
-  app: { head: { title: 'Content engine', htmlAttrs: { lang: 'en-AU' }, meta: [{ name: 'robots', content: 'noindex' }] } },
+  app: { head: { title: 'Sixam', htmlAttrs: { lang: 'en-AU' }, meta: [{ name: 'robots', content: 'noindex' }] } },
   runtimeConfig: {
     adminPassword: '',
     encryptionKey: '',
