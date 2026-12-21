@@ -1,0 +1,53 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f4f5f3, #15181a);
+  --panel: light-dark(#ffffff, #1e2326);
+  --line: light-dark(#d9dcd7, #343b40);
+  --ink: light-dark(#1b2022, #eceeea);
+  --quiet: light-dark(#5a6468, #a3adb0);
+  --mark: #f2c230; /* needs you */
+  --mark-ink: #1b2022;
+  --good: light-dark(#1c6b45, #7fd1a6);
+  --bad: light-dark(#a8321f, #f29a88);
+  --field: light-dark(#ffffff, #15181a);
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 "Avenir Next", "Segoe UI", system-ui, sans-serif }
+h1, h2, h3, p { margin: 0 }
+h1 { font-size: 26px; line-height: 1.2; font-weight: 650 }
+h2 { font-size: 18px; font-weight: 650 }
+h3 { font-size: 15px; font-weight: 650 }
+a { color: inherit; text-underline-offset: 3px }
+button, input, textarea, select { font: inherit; color: inherit }
+button { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 7px 14px; min-height: 38px; cursor: pointer; white-space: nowrap }
+button:hover:not(:disabled) { border-color: var(--quiet) }
+button:disabled { opacity: .5; cursor: not-allowed }
+button.main { background: var(--mark); border-color: var(--mark); color: var(--mark-ink); font-weight: 600 }
+button.plain { border-color: transparent; background: none; color: var(--quiet); padding-inline: 8px }
+:focus-visible { outline: 2px solid light-dark(#2c5fb3, #8db7f5); outline-offset: 2px }
+input:not([type=checkbox], [type=radio], [type=range], [type=file]), textarea, select { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; min-height: 38px }
+input[type=checkbox], input[type=radio] { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: light-dark(#1b2022, #f2c230) }
+input[type=range] { width: 100%; accent-color: light-dark(#1b2022, #f2c230) }
+textarea { resize: vertical }
+label.field { display: grid; gap: 4px; font-size: 13px; color: var(--quiet) }
+label.field > * { font-size: 15px; color: var(--ink) }
+label.tick { display: flex; gap: 10px; align-items: flex-start; cursor: pointer }
+.quiet { color: var(--quiet) }
+.small { font-size: 13px }
+.good { color: var(--good) } .bad { color: var(--bad) }
+.num { font-variant-numeric: tabular-nums }
+.stack { display: grid; gap: 16px } .tight { display: grid; gap: 6px }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.between { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) }
+.list { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px }
+.list > li { padding: 14px 18px } .list > li + li { border-top: 1px solid var(--line) }
+.empty { padding: 28px 18px; color: var(--quiet); background: var(--panel); border: 1px dashed var(--line); border-radius: 8px }
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; width: 100% }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font-size: 13px; color: var(--quiet); font-weight: 500; white-space: nowrap }
+td.num, th.num { text-align: right; white-space: nowrap }
+tr:last-child td { border-bottom: 0 }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 0 }
