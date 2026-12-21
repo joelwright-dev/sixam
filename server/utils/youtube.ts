@@ -131,8 +131,8 @@ export async function risingVideos(search: string): Promise<Rising[]> {
   const get = async (path: string, params: Record<string, string>) =>
     (await google(`${API}/${path}?${new URLSearchParams({ ...params, key: youtubeApiKey })}`)).json()
 
-  const publishedAfter = new Date(Date.now() - 60 * 86_400_000).toISOString()
-  const hits = await get('search', { part: 'id', type: 'video', q: search, order: 'viewCount', publishedAfter, maxResults: '25', relevanceLanguage: 'en' })
+  const publishedAfter = new Date(Date.now() - 90 * 86_400_000).toISOString()
+  const hits = await get('search', { part: 'id', type: 'video', q: search, order: 'viewCount', publishedAfter, maxResults: '50', relevanceLanguage: 'en' })
   const ids: string[] = (hits.items ?? []).map((h: { id: { videoId: string } }) => h.id.videoId)
   if (!ids.length) return []
   const list = await get('videos', { part: 'snippet,statistics', id: ids.join(',') })

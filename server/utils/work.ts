@@ -44,7 +44,7 @@ async function distil(niche: Niche, found: Found[], known: string[]): Promise<Fo
     const best = from[0]
     if (!best || !t.title.trim()) return []
     return [{
-      title: t.title, summary: t.summary, url: best.url, kind: from.some(f => f.kind === 'news') ? 'news' : 'evergreen', evidence: best.evidence,
+      title: t.title, summary: t.summary.trim() || 'Found from rising videos.', url: best.url, kind: from.some(f => f.kind === 'news') ? 'news' : 'evergreen', evidence: best.evidence,
       origin: from.length > 1 ? `${best.origin} and ${from.length - 1} more` : best.origin,
     }]
   })
@@ -76,7 +76,10 @@ export async function findTopics(db: Db, nicheId: number): Promise<{ added: numb
   if (smart && found.length) {
     try {
       const [niche] = await db.select().from(niches).where(eq(niches.id, nicheId))
-      const have = await db.select({ title: topics.title, url: topics.url }).from(topics).where(eq(topics.nicheId, nicheId))
+      // Topics saved straight from a video, before results were distilled, have no summary. They say nothing about
+      // which subjects are covered, so they neither block a subject nor mark their video as read.
+      const have = (await db.select({ title: topics.title, url: topics.url, summary: topics.summary }).from(topics).where(eq(topics.nicheId, nicheId)))
+        .filter(t => t.summary || !t.url.includes('youtube.com/watch'))
       // A video or article that already led to a topic is not read again
       const seen = new Set(have.map(t => t.url).filter(Boolean))
       const fresh = found.filter(f => !f.url || !seen.has(f.url))
