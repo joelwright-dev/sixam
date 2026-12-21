@@ -12,6 +12,9 @@ onMounted(async () => {
   catch (e) { failed.value = (e as { data?: { message?: string } }).data?.message ?? 'The panel could not load. Check the database connection.' }
 })
 watch(() => route.path, () => { notice.value = null })
+// Good news clears itself; problems stay until dismissed
+let fade: ReturnType<typeof setTimeout> | undefined
+watch(notice, (n) => { clearTimeout(fade); if (n && !n.bad) fade = setTimeout(() => { notice.value = null }, 6000) })
 
 const inbox = computed(() => data.value?.topics.filter(t => t.status === 'inbox').length ?? 0)
 const live = computed(() => data.value?.videos.filter(v => v.status === 'uploaded').length ?? 0)
@@ -95,11 +98,11 @@ async function leave() { await $fetch('/api/logout', { method: 'POST' }); await 
           <input v-model="name" aria-label="Niche name" placeholder="Niche name" required style="flex: 1; min-width: 200px">
           <button class="main">Add niche</button><button type="button" class="plain" @click="adding = false">Cancel</button>
         </form>
-        <p v-if="notice" class="notice" :class="{ bad: notice.bad }" role="status">{{ notice.text }}</p>
         <p v-if="failed" class="empty bad">{{ failed }}</p>
         <slot v-else-if="data" />
         <p v-else class="quiet">Loading…</p>
       </main>
+      <div v-if="notice" class="notice" :class="{ bad: notice.bad }" role="status"><span>{{ notice.text }}</span><button class="plain" aria-label="Dismiss" @click="notice = null">✕</button></div>
     </div>
   </div>
 </template>
@@ -151,7 +154,8 @@ nav b { margin-left: auto; font: 700 12px var(--mono); background: var(--mark); 
 @keyframes glint { from { transform: translateX(-100%) } to { transform: translateX(440%) } }
 @media (prefers-reduced-motion: reduce) { .tesserae::after, .brand :deep(svg), .tick { animation: none } }
 main { max-width: 1400px; padding: 28px 28px 80px; display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr) }
-.notice { padding: 10px 14px; border: 1px solid var(--line); border-left: 4px solid var(--mark); border-radius: 5px; background: var(--panel) }
+.notice { position: fixed; right: 24px; bottom: 24px; z-index: 20; display: flex; gap: 10px; align-items: center; max-width: min(460px, calc(100vw - 48px)); padding: 10px 8px 10px 16px; border: 1px solid var(--line); border-left: 4px solid var(--good); border-radius: 10px; background: #172040f7; box-shadow: 0 14px 40px #000000bb; animation: rise .3s ease both }
+.notice button { min-height: 28px }
 .notice.bad { border-left-color: var(--bad) }
 @media (max-width: 860px) {
   .shell { grid-template-columns: minmax(0, 1fr) }
