@@ -18,7 +18,23 @@ async function add() { if (await act(() => $fetch(`/api/niches/${id.value}/sourc
 </script>
 
 <template>
-  <h1>{{ data!.niche.name }}</h1>
+  <div class="pagehead"><Mosaic name="anchor" :size="44" /><h1>{{ data!.niche.name }}</h1></div>
+  <div class="cols">
+  <form class="panel stack" @submit.prevent="save">
+    <h2>Workspace</h2>
+    <label class="field">Name <input v-model="form.name" required maxlength="80"></label>
+    <label class="field">Channel brief, used for every score, option and script <textarea v-model="form.brief" rows="5" maxlength="4000" /></label>
+    <div class="grid">
+      <label class="field">Store address <input v-model="form.storeUrl" type="url" placeholder="https://"></label>
+      <label class="field">Amazon tracking ID <input v-model="form.amazonTag"></label>
+      <label class="field">eBay campaign ID <input v-model="form.ebayCampaignId" inputmode="numeric"></label>
+      <label class="field">Your time, AUD an hour <input v-model.number="form.hourly" type="number" min="0" step="1" required></label>
+    </div>
+    <h3>What counts most in a topic's score</h3>
+    <div class="grid"><label v-for="(label, key) in names" :key="key" class="field">{{ label }}: {{ form.weights[key] }}<input v-model.number="form.weights[key]" type="range" min="0" max="100" step="5"></label></div>
+    <div><button class="main">Save</button></div>
+  </form>
+  <div class="stack">
   <section class="panel stack">
     <h2>YouTube channel</h2>
     <div class="between">
@@ -37,19 +53,6 @@ async function add() { if (await act(() => $fetch(`/api/niches/${id.value}/sourc
       <input v-model="source.value" aria-label="Source" :placeholder="source.kind === 'feed' ? 'https://' : 'Search words'" required style="flex: 1; min-width: 180px"><button>Add source</button>
     </form>
   </section>
-
-  <form class="panel stack" @submit.prevent="save">
-    <h2>Workspace</h2>
-    <label class="field">Name <input v-model="form.name" required maxlength="80"></label>
-    <label class="field">Channel brief, used for every score, option and script <textarea v-model="form.brief" rows="5" maxlength="4000" /></label>
-    <div class="grid">
-      <label class="field">Store address <input v-model="form.storeUrl" type="url" placeholder="https://"></label>
-      <label class="field">Amazon tracking ID <input v-model="form.amazonTag"></label>
-      <label class="field">eBay campaign ID <input v-model="form.ebayCampaignId" inputmode="numeric"></label>
-      <label class="field">Your time, AUD an hour <input v-model.number="form.hourly" type="number" min="0" step="1" required></label>
-    </div>
-    <h3>What counts most in a topic's score</h3>
-    <div class="grid"><label v-for="(label, key) in names" :key="key" class="field">{{ label }}: {{ form.weights[key] }}<input v-model.number="form.weights[key]" type="range" min="0" max="100" step="5"></label></div>
-    <div><button class="main">Save</button></div>
-  </form>
+  </div>
+  </div>
 </template>

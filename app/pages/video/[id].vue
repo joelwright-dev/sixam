@@ -83,8 +83,10 @@ watch(() => route.params.id, () => { notice.value = null })
     </div>
     <p v-if="video.similar" class="notice bad">{{ video.similar }}% of this script's phrases also appear in another of your videos. Repetitive scripts can cost the channel its ads.</p>
 
+    <div class="cols">
+    <div class="stack">
     <section class="panel stack">
-      <div class="between"><h2>Script</h2><button v-if="video.optionId && video.status === 'making'" :disabled="!!busy || !data!.setup.claude" @click="write">{{ busy === 'write' ? 'Writing, about a minute…' : video.script ? 'Write again' : 'Write the script' }}</button></div>
+      <div class="between"><h2 class="titled"><Mosaic name="book" :size="28" />Script</h2><button v-if="video.optionId && video.status === 'making'" :disabled="!!busy || !data!.setup.claude" @click="write">{{ busy === 'write' ? 'Writing, about a minute…' : video.script ? 'Write again' : 'Write the script' }}</button></div>
       <label class="field">Title <input v-model="draft.title" :disabled="video.status !== 'making'" maxlength="100"></label>
       <label class="field">Narration <textarea v-model="draft.script" :disabled="video.status !== 'making'" rows="14" /></label>
       <label class="field">Description <textarea v-model="draft.description" :disabled="video.status !== 'making'" rows="3" /></label>
@@ -101,8 +103,10 @@ watch(() => route.params.id, () => { notice.value = null })
       <details v-if="video.published"><summary>Description as it will be published</summary><pre class="quiet">{{ video.published }}</pre></details>
     </section>
 
+    </div>
+    <div class="stack">
     <section v-if="video.status === 'making'" class="panel stack">
-      <h2>Check it</h2>
+      <h2 class="titled"><Mosaic name="key" :size="28" />Check it</h2>
       <div class="tight">
         <h3>Facts</h3>
         <div v-for="(c, i) in video.claims" :key="i" class="claim">
@@ -125,7 +129,7 @@ watch(() => route.params.id, () => { notice.value = null })
     </section>
 
     <section v-if="video.status === 'making'" class="panel stack">
-      <h2>Upload</h2>
+      <h2 class="titled"><Mosaic name="sun" :size="28" />Upload</h2>
       <input type="file" accept="video/*" aria-label="Finished video file" @change="pickFile">
       <video v-if="preview" :src="preview" controls />
       <label class="field" style="max-width: 280px">Make public at (optional) <input v-model="when" type="datetime-local"></label>
@@ -138,7 +142,7 @@ watch(() => route.params.id, () => { notice.value = null })
     </section>
 
     <section class="panel stack">
-      <div class="between"><h2>Money</h2><b class="num" :class="video.money.profit < 0 ? 'bad' : 'good'">{{ aud(video.money.profit) }}</b></div>
+      <div class="between"><h2 class="titled"><Mosaic name="wheat" :size="28" />Money</h2><b class="num" :class="video.money.profit < 0 ? 'bad' : 'good'">{{ aud(video.money.profit) }}</b></div>
       <label class="field" style="max-width: 220px">Your time on it, in minutes <input type="number" min="0" :value="video.reviewMinutes" @change="patch({ reviewMinutes: Math.max(0, Math.round(Number(($event.target as HTMLInputElement).value))) })"></label>
       <p v-if="video.money.review" class="between"><span>Your time</span><span class="num">−{{ aud(video.money.review) }}</span></p>
       <p v-for="l in video.ledger" :key="l.id" class="between"><span>{{ l.source[0]!.toUpperCase() + l.source.slice(1) }} <span class="small quiet">{{ l.note }}</span></span><span class="num">{{ l.kind === 'cost' ? '−' : '' }}{{ aud(l.cents) }} <button v-if="!l.syncKey" class="plain" @click="remove(`/api/ledger/${l.id}`)">Remove</button></span></p>
@@ -150,13 +154,15 @@ watch(() => route.params.id, () => { notice.value = null })
         <input v-model="money.amount" aria-label="Amount in AUD" type="number" min="0.01" step="0.01" placeholder="AUD" required><input v-model="money.note" aria-label="Note" placeholder="Note"><button>Add</button>
       </form>
     </section>
+    </div>
+    </div>
   </template>
 </template>
 
 <style scoped>
-.claim { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 8px 16px; padding: 6px 0 }
+.claim { display: grid; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line) }
 video { width: 100%; max-height: 460px; background: #000; border-radius: 6px }
 fieldset { border: 0; padding: 0; margin: 0 } legend { padding: 0 } summary { cursor: pointer }
-.notice { padding: 10px 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel) }
-@media (max-width: 640px) { .claim { grid-template-columns: minmax(0, 1fr) } }
+.notice { padding: 10px 14px; border: 1px solid var(--line); border-radius: 4px; background: var(--panel) }
+summary { color: var(--lapis) }
 </style>

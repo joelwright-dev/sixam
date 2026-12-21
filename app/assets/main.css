@@ -1,53 +1,99 @@
 :root {
-  color-scheme: light dark;
-  --page: light-dark(#f4f5f3, #15181a);
-  --panel: light-dark(#ffffff, #1e2326);
-  --line: light-dark(#d9dcd7, #343b40);
-  --ink: light-dark(#1b2022, #eceeea);
-  --quiet: light-dark(#5a6468, #a3adb0);
-  --mark: #f2c230; /* needs you */
-  --mark-ink: #1b2022;
-  --good: light-dark(#1c6b45, #7fd1a6);
-  --bad: light-dark(#a8321f, #f29a88);
-  --field: light-dark(#ffffff, #15181a);
+  color-scheme: dark;
+  /* Night lapis ground, gold leaf, ivory, vermilion; market green and red for money */
+  --page: #0a0f1f;
+  --panel: #111830;
+  --raised: #172040;
+  --line: #253158;
+  --gilt: #8a6f2c;
+  --ink: #f0e8d6;
+  --quiet: #97a0ba;
+  --lapis: #8fb0ff;
+  --mark: #e2b233; /* gold: needs you */
+  --mark-ink: #1b1408;
+  --good: #3ddc97;
+  --bad: #ff6b57;
+  --field: #0a0f1f;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+  --gold-text: linear-gradient(180deg, #f8e08e, #e2b233 55%, #b17d18);
+  /* A row of tesserae, used as a border */
+  --dawn: linear-gradient(90deg, #ffc15a, #ff7a59 50%, #9b7bff);
+  --tesserae: repeating-linear-gradient(90deg, #d9a520 0 10px, #241a12 10px 12px, #b23a26 12px 22px, #241a12 22px 24px, #d9a520 24px 34px, #241a12 34px 36px, #f3ead7 36px 46px, #241a12 46px 48px);
 }
 * { box-sizing: border-box }
-body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 "Avenir Next", "Segoe UI", system-ui, sans-serif }
+body { margin: 0; background: radial-gradient(900px 480px at 88% -80px, #ff9a4a2e, transparent) fixed, radial-gradient(1000px 600px at 30% -200px, #5b46c93d, transparent) fixed, radial-gradient(900px 500px at 100% 110%, #e2b23324, transparent) fixed, linear-gradient(#ffffff05 1px, transparent 1px) 0 0 / 26px 26px, linear-gradient(90deg, #ffffff05 1px, transparent 1px) 0 0 / 26px 26px, var(--page); color: var(--ink); font: 14px/1.5 "Avenir Next", "Segoe UI", system-ui, sans-serif }
 h1, h2, h3, p { margin: 0 }
-h1 { font-size: 26px; line-height: 1.2; font-weight: 650 }
-h2 { font-size: 18px; font-weight: 650 }
+h1 { font: 600 34px/1.25 var(--serif); padding-bottom: .12em; letter-spacing: .01em; background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; width: fit-content }
+/* Section titles read like terminal panel labels, each led by one gold tessera */
+h2 { display: flex; gap: 10px; align-items: center; font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .14em; color: var(--quiet) }
+h2:not(.titled)::before { content: ''; flex: none; width: 10px; height: 10px; border-radius: 1px; background: var(--mark); box-shadow: 0 0 10px #e2b23399 }
 h3 { font-size: 15px; font-weight: 650 }
-a { color: inherit; text-underline-offset: 3px }
+a { color: var(--lapis); text-underline-offset: 3px }
 button, input, textarea, select { font: inherit; color: inherit }
-button { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 7px 14px; min-height: 38px; cursor: pointer; white-space: nowrap }
-button:hover:not(:disabled) { border-color: var(--quiet) }
-button:disabled { opacity: .5; cursor: not-allowed }
-button.main { background: var(--mark); border-color: var(--mark); color: var(--mark-ink); font-weight: 600 }
+button { border: 1px solid var(--line); background: var(--raised); border-radius: 8px; padding: 7px 16px; min-height: 38px; cursor: pointer; white-space: nowrap; font-weight: 600; transition: border-color .15s, box-shadow .15s, background .15s, transform .15s }
+button:active:not(:disabled) { transform: translateY(1px) }
+button:hover:not(:disabled) { border-color: var(--mark) }
+button:disabled { opacity: .45; cursor: not-allowed }
+button.main { background: linear-gradient(135deg, #ffd978, #e9a91c 60%, #f08a3c); border-color: #ffe29a; color: var(--mark-ink); font-weight: 750; box-shadow: 0 0 0 1px #e2b23333, 0 6px 22px #e9a91c55 }
+button.main:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 0 0 1px #ffe29a99, 0 8px 30px #f0a03c99 }
 button.plain { border-color: transparent; background: none; color: var(--quiet); padding-inline: 8px }
-:focus-visible { outline: 2px solid light-dark(#2c5fb3, #8db7f5); outline-offset: 2px }
-input:not([type=checkbox], [type=radio], [type=range], [type=file]), textarea, select { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; min-height: 38px }
-input[type=checkbox], input[type=radio] { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: light-dark(#1b2022, #f2c230) }
-input[type=range] { width: 100%; accent-color: light-dark(#1b2022, #f2c230) }
+button.plain:hover:not(:disabled) { color: var(--ink); border-color: transparent }
+:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px }
+input:not([type=checkbox], [type=radio], [type=range], [type=file]), textarea, select { width: 100%; background: var(--field); border: 1px solid var(--line); border-radius: 5px; padding: 7px 10px; min-height: 36px }
+input:focus, textarea:focus, select:focus { border-color: var(--gilt) }
+input[type=checkbox], input[type=radio] { width: 18px; height: 18px; margin: 2px 0 0; flex: none; accent-color: var(--mark) }
+input[type=range] { width: 100%; accent-color: var(--mark) }
 textarea { resize: vertical }
-label.field { display: grid; gap: 4px; font-size: 13px; color: var(--quiet) }
-label.field > * { font-size: 15px; color: var(--ink) }
+input[type=file] { max-width: 100% }
+label.field { display: grid; gap: 4px; font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--quiet) }
+label.field > * { font-size: 14px; color: var(--ink); text-transform: none; letter-spacing: 0 }
 label.tick { display: flex; gap: 10px; align-items: flex-start; cursor: pointer }
 .quiet { color: var(--quiet) }
-.small { font-size: 13px }
+a.quiet { color: var(--quiet) }
+.small { font-size: 12px }
 .good { color: var(--good) } .bad { color: var(--bad) }
-.num { font-variant-numeric: tabular-nums }
-.stack { display: grid; gap: 16px } .tight { display: grid; gap: 6px }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums }
+.stack { display: grid; gap: 16px; align-content: start } .tight { display: grid; gap: 6px }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
 .between { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px }
-.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) }
-.list { list-style: none; margin: 0; padding: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px }
-.list > li { padding: 14px 18px } .list > li + li { border-top: 1px solid var(--line) }
-.empty { padding: 28px 18px; color: var(--quiet); background: var(--panel); border: 1px dashed var(--line); border-radius: 8px }
+.panel, .list { background: linear-gradient(180deg, #151e3dd9, #0e1529d9); backdrop-filter: blur(12px); border: 1px solid var(--line); border-radius: 14px; box-shadow: inset 0 1px 0 #ffffff12, 0 14px 40px #00000066 }
+.panel { padding: 22px }
+.panel:hover { border-color: #33427a }
+/* Page titles sit beside their mosaic */
+.pagehead { display: flex; gap: 16px; align-items: center }
+.pagehead svg { border-radius: 8px; box-shadow: 0 0 34px #e2b23355 }
+/* Things arrive with a short rise */
+@keyframes rise { from { opacity: 0; transform: translateY(12px) } }
+.panel, .kpi, .list, .empty, .pagehead { animation: rise .5s ease both }
+@media (prefers-reduced-motion: reduce) { .panel, .kpi, .list, .empty, .pagehead { animation: none } }
+.grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) }
+/* Two working columns: the main job on the left, the supporting panels on the right */
+.cols { display: grid; gap: 20px; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); align-items: start }
+@media (max-width: 1100px) { .cols { grid-template-columns: minmax(0, 1fr) } }
+.list { list-style: none; margin: 0; padding: 0; overflow: hidden }
+.list > li { padding: 12px 16px } .list > li + li { border-top: 1px solid var(--line) }
+.list > li:hover { background: #ffffff06 }
+.empty { padding: 34px 22px; text-align: center; font-size: 15px; color: var(--quiet); background: #11183080; border: 1px dashed var(--gilt); border-radius: 14px }
 .scroll { overflow-x: auto }
+/* Small status tags, as on a trading screen */
+.tag { display: inline-block; justify-self: start; font: 600 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; padding: 4px 7px; border-radius: 3px; border: 1px solid var(--line); color: var(--quiet); white-space: nowrap }
+.tag.gold { color: var(--mark); border-color: #e2b23366; background: #e2b2331a }
+.tag.up { color: var(--good); border-color: #3ddc9755; background: #3ddc9714 }
+.tag.down { color: var(--bad); border-color: #ff6b5755; background: #ff6b5714 }
+/* Headline figures */
+.kpis { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) }
+.kpi { position: relative; overflow: hidden; display: grid; gap: 2px; padding: 16px 18px; background: linear-gradient(180deg, #1a2447d9, #111830d9); backdrop-filter: blur(12px); border: 1px solid var(--line); border-radius: 14px; box-shadow: inset 0 1px 0 #ffffff12; transition: transform .2s, border-color .2s }
+.kpi:hover { transform: translateY(-2px); border-color: #e2b23366 }
+.kpi::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--dawn); opacity: .55 }
+.kpi span { font-size: 10px; text-transform: uppercase; letter-spacing: .14em; color: var(--quiet) }
+.kpi b { font: 700 clamp(22px, 2vw, 32px)/1.25 var(--mono); white-space: nowrap }
+.kpi.lead { border-color: #e2b23366; box-shadow: inset 0 1px 0 #ffffff12, 0 0 40px #e2b23330 }
+.kpi.lead::before { opacity: 1 }
 table { border-collapse: collapse; width: 100% }
-th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top }
-th { font-size: 13px; color: var(--quiet); font-weight: 500; white-space: nowrap }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top }
+th { font-size: 10px; color: var(--quiet); font-weight: 600; white-space: nowrap; text-transform: uppercase; letter-spacing: .12em; background: #0c1326 }
 td.num, th.num { text-align: right; white-space: nowrap }
+tbody tr:hover { background: #ffffff06 }
 tr:last-child td { border-bottom: 0 }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; margin: 0 }

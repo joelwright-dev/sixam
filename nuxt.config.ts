@@ -4,11 +4,11 @@ export default defineNuxtConfig({
   ssr: false,
   css: ['~/assets/main.css'],
   devtools: { enabled: false },
-  app: { head: { title: 'Sixam', htmlAttrs: { lang: 'en-AU' }, meta: [{ name: 'robots', content: 'noindex' }] } },
+  app: { head: { title: 'Sixam', htmlAttrs: { lang: 'en-AU' }, meta: [{ name: 'robots', content: 'noindex' }], link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }] } },
   runtimeConfig: {
     adminPassword: '',
     encryptionKey: '',
-    anthropicModel: 'claude-opus-5-5',
+    anthropicModel: 'claude-sonnet-5-5',
     claudeInputAudPerMtok: '',
     claudeOutputAudPerMtok: '',
     googleClientId: '',
