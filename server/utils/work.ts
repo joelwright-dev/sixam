@@ -32,9 +32,29 @@ async function readFeed(url: string): Promise<Found[]> {
     .map(i => ({ title: i.title!, summary: i.contentSnippet ?? '', url: i.link, origin: feed.title || new URL(url).hostname, kind: 'news' as const }))
 }
 
+/** How far a video outran its channel. Items without figures rank last. */
+const pull = (f: Found) => f.evidence?.views && f.evidence.subscribers ? f.evidence.views / f.evidence.subscribers : 0
+
+/** Has Claude filter, group and name the raw finds. Each topic keeps its strongest source as evidence. */
+async function distil(niche: Niche, found: Found[], known: string[]): Promise<Found[]> {
+  const leads = found.slice(0, 60)
+  const { data } = await askDistil(niche, leads.map((f, n) => ({ n, title: f.title, summary: (f.summary ?? '').slice(0, 200), from: f.origin, views: f.evidence?.views, subscribers: f.evidence?.subscribers })), known.slice(0, 300))
+  return data.topics.flatMap((t): Found[] => {
+    const from = [...new Set(t.sources)].map(n => leads[n]).filter((f): f is Found => !!f).sort((a, b) => pull(b) - pull(a))
+    const best = from[0]
+    if (!best || !t.title.trim()) return []
+    return [{
+      title: t.title, summary: t.summary, url: best.url, kind: from.some(f => f.kind === 'news') ? 'news' : 'evergreen', evidence: best.evidence,
+      origin: from.length > 1 ? `${best.origin} and ${from.length - 1} more` : best.origin,
+    }]
+  })
+}
+
 export async function findTopics(db: Db, nicheId: number): Promise<{ added: number, errors: string[] }> {
   let added = 0
   const errors: string[] = []
+  const smart = hasClaude()
+  const found: Found[] = []
   for (const source of await db.select().from(sources).where(eq(sources.nicheId, nicheId))) {
     let lastError: string | null = null
     try {
@@ -44,13 +64,27 @@ export async function findTopics(db: Db, nicheId: number): Promise<{ added: numb
             title: v.title, url: `https://www.youtube.com/watch?v=${v.id}`, origin: `YouTube: ${v.channel}`, kind: 'evergreen',
             evidence: { views: v.views, subscribers: v.subscribers, ageDays: v.ageDays, channel: v.channel },
           }))
-      added += await addTopics(db, nicheId, items)
+      if (smart) found.push(...items)
+      else added += await addTopics(db, nicheId, items)
     }
     catch (error) {
       lastError = error instanceof Error ? error.message : String(error)
       errors.push(`${source.value}: ${lastError}`)
     }
     await db.update(sources).set({ lastError, lastRunAt: new Date() }).where(eq(sources.id, source.id))
+  }
+  if (smart && found.length) {
+    try {
+      const [niche] = await db.select().from(niches).where(eq(niches.id, nicheId))
+      const have = await db.select({ title: topics.title, url: topics.url }).from(topics).where(eq(topics.nicheId, nicheId))
+      // A video or article that already led to a topic is not read again
+      const seen = new Set(have.map(t => t.url).filter(Boolean))
+      const fresh = found.filter(f => !f.url || !seen.has(f.url))
+      if (niche && fresh.length) added += await addTopics(db, nicheId, await distil(niche, fresh, have.map(t => t.title)))
+    }
+    catch (error) {
+      errors.push(`Could not turn the results into topics: ${error instanceof Error ? error.message : String(error)}`)
+    }
   }
   return { added, errors }
 }

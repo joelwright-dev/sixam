@@ -74,6 +74,19 @@ Title: ${data(title)}
 Plan: ${data(option)}
 Topic: ${brief(topic)}`, 16000)
 
+const Distilled = z.object({ topics: z.array(z.object({ title: z.string(), summary: z.string(), sources: z.array(z.number()) })) })
+export interface Lead { n: number, title: string, summary: string, from: string, views?: number, subscribers?: number }
+/** Turns raw videos and headlines into subjects the channel could cover. */
+export const askDistil = (niche: Niche, leads: Lead[], known: string[]) => ask(Distilled, niche, `Below are recent videos and headlines found for this channel. Turn them into topics the channel could make its own video about.
+Drop anything off the channel's subject, anything that is only entertainment, a vlog, a review of one product or a personal story, and anything a faceless explainer channel could not cover accurately.
+Group items about the same subject into one topic. Where views far exceed subscribers, that is the strongest sign of demand.
+title: the subject in plain words, under 80 characters, as a mechanic or engineer would name it. Never reuse an item's own title or its clickbait.
+summary: one sentence on what viewers are responding to and what the video would explain.
+sources: the n of every item the topic came from.
+Leave out any topic that repeats one of these, which the channel already has or turned down: ${data(known)}
+Return fewer, better topics rather than one per item. Return none if nothing fits.
+Items: ${data(leads)}`, 6000)
+
 const Ideas = z.object({ ideas: z.array(z.object({ title: z.string(), summary: z.string() })) })
 export const askIdeas = (niche: Niche, known: string[]) => ask(Ideas, niche, `Suggest ten evergreen topics for this channel: specific mechanisms, failures or design decisions, not broad subjects. summary: one sentence on what the viewer learns.
 Do not repeat these: ${data(known)}`, 6000)

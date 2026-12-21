@@ -9,7 +9,7 @@ const show = ref<'inbox' | 'rejected'>('inbox')
 const items = computed(() => data.value!.topics.filter(t => t.status === show.value))
 
 async function run(key: string, fn: () => Promise<unknown>) { busy.value = key; await fn(); busy.value = '' }
-const find = () => run('find', () => act(() => $fetch(`/api/niches/${id.value}/find`, { method: 'POST' }), r => `${r.added} new topic${r.added === 1 ? '' : 's'}${r.errors.length ? `. ${r.errors.length} source${r.errors.length === 1 ? '' : 's'} failed: ${r.errors[0]}` : ''}`))
+const find = () => run('find', () => act(() => $fetch(`/api/niches/${id.value}/find`, { method: 'POST' }), r => `${r.added} new topic${r.added === 1 ? '' : 's'}${r.errors.length ? `. ${r.errors.length} problem${r.errors.length === 1 ? '' : 's'}: ${r.errors[0]}` : ''}`))
 const ideas = () => run('ideas', () => act(() => $fetch(`/api/niches/${id.value}/ideas`, { method: 'POST' }), r => `${r.added} new ideas`))
 const add = () => run('add', async () => { if (await act(() => $fetch(`/api/niches/${id.value}/topics`, { method: 'POST', body: { title: title.value } }))) title.value = '' })
 
@@ -28,6 +28,23 @@ async function reject(topic: Topic) {
   rejecting.value = null; reason.value = ''
 }
 const n = (v: number) => v.toLocaleString('en-AU')
+
+// Ticking rows lets you reject many at once
+const marked = ref(new Set<number>())
+const bulkReason = ref('')
+const picked = computed(() => items.value.filter(t => marked.value.has(t.id)))
+const allMarked = computed(() => items.value.length > 0 && picked.value.length === items.value.length)
+function mark(id: number) { const next = new Set(marked.value); if (next.has(id)) next.delete(id); else next.add(id); marked.value = next }
+function markAll() { marked.value = allMarked.value ? new Set() : new Set(items.value.map(t => t.id)) }
+async function rejectMarked() {
+  const ids = picked.value.map(t => t.id)
+  if (!ids.length) return
+  await run('reject', () => act(async () => {
+    for (const topic of ids) await $fetch(`/api/topics/${topic}/reject`, { method: 'POST', body: { reason: bulkReason.value } })
+    return ids.length
+  }, count => `Rejected ${count} topic${count === 1 ? '' : 's'}`))
+  marked.value = new Set(); bulkReason.value = ''
+}
 
 // The greeting follows Brisbane time
 const brisbane = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Brisbane', ...options }).format(new Date())
@@ -95,8 +112,9 @@ function signal(t: Topic) {
   </form>
 
   <div v-if="items.length" class="panel book">
-    <div class="line head"><span>Signal</span><span>Topic</span><span>Decision</span></div>
-    <div v-for="t in items" :key="t.id" class="line" :class="{ strong: signal(t)?.strong }">
+    <div class="line head"><input v-if="show === 'inbox'" type="checkbox" :checked="allMarked" aria-label="Select every topic" title="Select all" @change="markAll"><span v-else /><span>Signal</span><span>Topic</span><span>Decision</span></div>
+    <div v-for="t in items" :key="t.id" class="line" :class="{ strong: signal(t)?.strong, marked: marked.has(t.id) }">
+      <input v-if="show === 'inbox'" type="checkbox" :checked="marked.has(t.id)" :aria-label="`Select ${t.title}`" @change="mark(t.id)"><span v-else />
       <div class="sig" :title="signal(t) ? 'Views for each subscriber of the channel it came from' : 'No view figures for this one'">
         <b class="num" :class="signal(t)?.strong ? 'good' : 'quiet'">{{ signal(t)?.text ?? '–' }}</b>
         <span class="small quiet">{{ signal(t) ? 'views per sub' : 'no figures' }}</span>
@@ -120,7 +138,13 @@ function signal(t: Topic) {
       </div>
     </div>
   </div>
-  <p v-else class="empty">{{ show === 'inbox' ? 'Nothing waiting. Find topics, or add your own.' : 'Nothing rejected yet.' }}</p>
+  <form v-if="show === 'inbox' && picked.length" class="bulk" @submit.prevent="rejectMarked">
+    <b>{{ picked.length }} selected</b>
+    <input v-model="bulkReason" aria-label="Why reject them" placeholder="Why? (optional, applies to all)">
+    <button class="main" :disabled="!!busy">{{ busy === 'reject' ? 'Rejecting…' : `Reject ${picked.length}` }}</button>
+    <button type="button" class="plain" @click="marked = new Set()">Clear</button>
+  </form>
+  <p v-else-if="!items.length" class="empty">{{ show === 'inbox' ? 'Nothing waiting. Find topics, or add your own.' : 'Nothing rejected yet.' }}</p>
   <div><button class="plain" @click="show = show === 'inbox' ? 'rejected' : 'inbox'">{{ show === 'inbox' ? 'Show rejected topics' : 'Back to topics to approve' }}</button></div>
 </template>
 
@@ -144,9 +168,13 @@ function signal(t: Topic) {
 .cmd > span { color: var(--mark); font-size: 18px; font-weight: 700 }
 .cmd input { flex: 1; border: 0; background: none; outline: 0 }
 .book { padding: 0; overflow: hidden }
-.line { display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: 12px 20px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line) }
+.line { display: grid; grid-template-columns: 20px 110px minmax(0, 1fr) auto; gap: 12px 20px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line) }
 .line:not(.head) { transition: background .15s, box-shadow .15s }
 .line:not(.head):hover { background: #ffffff0a; box-shadow: inset 3px 0 0 var(--mark) }
+.line > input { margin: 0 }
+.line.marked { background: #e2b23314; box-shadow: inset 3px 0 0 var(--mark) }
+.bulk { position: sticky; bottom: 14px; z-index: 4; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 10px 12px 10px 18px; background: #172040f7; border: 1px solid var(--mark); border-radius: 12px; box-shadow: 0 14px 40px #000000bb }
+.bulk input { flex: 1; min-width: 180px }
 .line.strong { box-shadow: inset 3px 0 0 var(--good); background: linear-gradient(90deg, #3ddc9712, transparent 40%) }
 .head { border-top: 0; padding-block: 8px; background: #0c1326; font-size: 10px; text-transform: uppercase; letter-spacing: .12em; color: var(--quiet); font-weight: 600 }
 .sig { display: grid; justify-items: start }
